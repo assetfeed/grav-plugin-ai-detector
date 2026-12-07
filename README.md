@@ -11,13 +11,12 @@ Check pages for AI writing in Grav Admin, with the [AssetFeed AI content detecto
 ## What you get
 
 - A bar under the page editor: AI share, Recheck, marks on or off.
-- Orange marks for likely AI, amber for unsure, green for likely human. Hover one for its score.
-- The page file and the editor are never changed.
-- The API key stays on your server.
+- Orange marks for likely AI, amber for unsure, green for likely human.
+- Editor text is sent to api.assetfeed.com with your key. The key stays on the server and the plugin stores nothing.
 
 ## Tested
 
-- Grav 1.7.53 with Admin 1.10.65 and Flex Objects, PHP 8.4, Chrome, live API.
+- Grav 1.7.53 with Admin 1.10.65 and Flex Objects.
 - Grav 2.x is not supported. English text only.
 - [Full test notes](https://github.com/assetfeed/ai-detector-plugins/tree/main/packages/grav#tested)
 
