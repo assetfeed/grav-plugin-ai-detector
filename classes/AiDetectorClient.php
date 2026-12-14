@@ -2,10 +2,13 @@
 
 namespace Grav\Plugin\AiDetector;
 
+use Grav\Common\Grav;
+use Grav\Common\Yaml;
+
 /**
  * One request to the AssetFeed AI detector per check. The text is sent and forgotten: nothing is stored here.
  *
- * The HTTP call is passed in as a callable, so the plugin uses curl and the tests use a stub.
+ * The HTTP call is passed in as a callable, so the plugin uses Grav's HTTP client and the tests use a stub.
  */
 final class AiDetectorClient
 {
@@ -14,8 +17,8 @@ final class AiDetectorClient
     /** The longest text one check may carry, in characters (the same cap as the other AssetFeed editor plugins). */
     public const MAX_CHARS = 200000;
 
-    /** curl's default User-Agent names the PHP library; ours names only the plugin, never the site. */
-    public const USER_AGENT = 'AI-Detector-by-AssetFeed-Grav/0.1.0';
+    /** The User-Agent names only the plugin and its version, never the site. */
+    public const USER_AGENT = 'AI-Detector-by-AssetFeed-Grav';
 
     /**
      * @param callable(string, array<string,string>, string): array{0:int,1:string} $send  (url, headers, JSON body) => [HTTP status, body]; status 0 when the API was not reached
@@ -24,7 +27,21 @@ final class AiDetectorClient
         private string $key,
         private $send,
         private string $endpoint = self::ENDPOINT,
+        private string $version = 'unknown',
     ) {
+    }
+
+    /** The client the plugin uses: the key from the plugin settings, the version from blueprints.yaml. */
+    public static function fromGrav(Grav $grav): self
+    {
+        $blueprint = Yaml::parse((string) file_get_contents(dirname(__DIR__) . '/blueprints.yaml'));
+
+        return new self(
+            (string) $grav['config']->get('plugins.ai-detector.api_key', ''),
+            [Gate::class, 'httpSend'],
+            self::ENDPOINT,
+            (string) ($blueprint['version'] ?? 'unknown'),
+        );
     }
 
     /**
@@ -53,7 +70,7 @@ final class AiDetectorClient
                 'X-Api-Token'  => $this->key,
                 'Content-Type' => 'application/json',
                 'Accept'       => 'application/json',
-                'User-Agent'   => self::USER_AGENT,
+                'User-Agent'   => self::USER_AGENT . '/' . $this->version,
             ],
             json_encode(['text' => $text], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         );

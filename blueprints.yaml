@@ -1,7 +1,7 @@
 name: AI Detector
 slug: ai-detector
 type: plugin
-version: 0.2.1
+version: 0.3.0
 description: Adds a Check for AI button and a bar under the Markdown editor of a page in Admin. The text goes to the AssetFeed AI content detector only when you press the button.
 icon: search
 author:
@@ -13,11 +13,11 @@ bugs: https://github.com/assetfeed/ai-detector-plugins/issues
 docs: https://github.com/assetfeed/grav-plugin-ai-detector#readme
 license: MIT
 compatibility:
-  grav: ['1.7']
+  grav: ['1.7', '2.0']
 
 dependencies:
+  - { name: php, version: '>=8.0.0' }
   - { name: grav, version: '>=1.7.0' }
-  - { name: admin, version: '>=1.10.0' }
 
 form:
   validation: loose
