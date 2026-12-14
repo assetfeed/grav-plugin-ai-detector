@@ -46,9 +46,9 @@ final class Gate
     public static function httpSend(string $url, array $headers, string $body): array
     {
         try {
-            // The headers replace Grav's defaults, which include the site URL as Referer; this call must not carry it.
-            $response = Client::getClient()->request('POST', $url, [
-                'headers'       => $headers,
+            // Passed as client overrides, the headers replace Grav's defaults (which carry the site URL as Referer);
+            // request-level headers would only be merged with them.
+            $response = Client::getClient(['headers' => $headers])->request('POST', $url, [
                 'body'          => $body,
                 'max_redirects' => 0,
                 'timeout'       => 15,
