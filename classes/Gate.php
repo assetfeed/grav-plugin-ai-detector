@@ -2,6 +2,8 @@
 
 namespace Grav\Plugin\AiDetector;
 
+use Grav\Common\HTTP\Client;
+
 /** The route's checks, without Grav in them so plain php can test them. */
 final class Gate
 {
@@ -37,29 +39,25 @@ final class Gate
         return $client->check($text);
     }
 
-    /** The HTTP call: (url, headers, JSON body) => [status, body]; status 0 when the API was not reached. */
-    public static function curlSend(string $url, array $headers, string $body): array
+    /**
+     * The HTTP call: (url, headers, JSON body) => [status, body]; status 0 when the API was not reached.
+     * Goes through Grav's HTTP client, so the proxy settings of the site apply. Redirects are not followed.
+     */
+    public static function httpSend(string $url, array $headers, string $body): array
     {
-        $lines = [];
+        try {
+            // The headers replace Grav's defaults, which include the site URL as Referer; this call must not carry it.
+            $response = Client::getClient()->request('POST', $url, [
+                'headers'       => $headers,
+                'body'          => $body,
+                'max_redirects' => 0,
+                'timeout'       => 15,
+                'max_duration'  => 60,
+            ]);
 
-        foreach ($headers as $name => $value) {
-            $lines[] = "$name: $value";
+            return [$response->getStatusCode(), $response->getContent(false)];
+        } catch (\Throwable) {
+            return [0, ''];
         }
-
-        $curl = curl_init($url);
-        curl_setopt_array($curl, [
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => $body,
-            CURLOPT_HTTPHEADER     => $lines,
-            CURLOPT_USERAGENT      => $headers['User-Agent'] ?? '',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_TIMEOUT        => 60,
-        ]);
-        $raw = curl_exec($curl);
-        $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-        curl_close($curl);
-
-        return [$status, is_string($raw) ? $raw : ''];
     }
 }
